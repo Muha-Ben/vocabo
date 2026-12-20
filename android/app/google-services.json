@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "996945498538",
+    "project_id": "vocabo-88292",
+    "storage_bucket": "vocabo-88292.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:996945498538:android:acee818b4eddcbbb7a1bd3",
+        "android_client_info": {
+          "package_name": "com.example.vocabo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDD86m4C3q0GGDp9deTzdGX7wsvKqPCGjE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
