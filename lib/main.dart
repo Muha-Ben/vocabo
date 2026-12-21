@@ -22,11 +22,12 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Flutter Demo',
+      themeMode: ThemeMode.dark,
       theme: ThemeData(
         // colorScheme: .fromSeed(seedColor: const Color.fromARGB(255, 246, 6, 6)),
-        scaffoldBackgroundColor: const Color.fromARGB(255, 246, 198, 198),
+        // scaffoldBackgroundColor: const Color.fromARGB(255, 246, 198, 198),
       ),
-      home: const LogInPage(),
+      home: LogInPage(),
     );
   }
 }
