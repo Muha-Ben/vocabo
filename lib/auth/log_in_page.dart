@@ -1,21 +1,52 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:vocabo/auth/auth_widgets.dart';
 import 'package:vocabo/components/custom_button.dart';
 import 'package:vocabo/components/log_in_with.dart';
 import 'package:vocabo/components/my_text_form_field.dart';
 
-class LogInPage extends StatelessWidget {
-  LogInPage({super.key});
-  final _emailConteroller = TextEditingController();
-  final _passwordConteroller = TextEditingController();
+class LogInPage extends StatefulWidget {
+  const LogInPage({super.key});
+
+  @override
+  State<LogInPage> createState() => _LogInPageState();
+}
+
+class _LogInPageState extends State<LogInPage> {
+  final _emailController = TextEditingController();
+
+  final _passwordController = TextEditingController();
+
   final _formKey = GlobalKey<FormState>();
 
-  // log-in button tapped
-  void Function()? _logIn() {
-    if (_formKey.currentState!.validate()) {
-      print('yes');
+  bool _isLoading = false;
+
+  Future<void> _onLoginPressed() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _isLoading = true);
+    final result = await loginWithEmail(
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (result.isSuccess) {
+      setState(() => _isLoading = false);
+      // الانتقال للصفحة الرئيسية
+      Navigator.pushReplacementNamed(context, '/homepage');
+    } else {
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: result.isSuccess ? Colors.green : Colors.red,
+          content: result.isSuccess
+              ? Text('Login successful!')
+              : Text(result.errorMessage!),
+        ),
+      );
     }
-    return null;
   }
 
   @override
@@ -24,6 +55,7 @@ class LogInPage extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: Form(
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           key: _formKey,
           child: ListView(
             children: [
@@ -38,7 +70,7 @@ class LogInPage extends StatelessWidget {
               MyTextFormField(
                 hintText: 'Type your Email',
                 preIcon: Icon(Icons.email),
-                textFieldController: _emailConteroller,
+                textFieldController: _emailController,
                 validator: (value) {
                   if (value!.isEmpty) {
                     return 'Please type your email';
@@ -55,7 +87,7 @@ class LogInPage extends StatelessWidget {
               MyTextFormField(
                 hintText: 'Type your password',
                 preIcon: Icon(Icons.lock),
-                textFieldController: _passwordConteroller,
+                textFieldController: _passwordController,
                 validator: (value) {
                   if (value!.isEmpty) {
                     return 'Please type your password';
@@ -75,7 +107,15 @@ class LogInPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 15),
-              CustomButton(title: 'Log-in', onTap: () => _logIn()),
+              CustomButton(
+                title: 'Log-in',
+                isLoading: _isLoading,
+                onTap: () {
+                  if (_formKey.currentState!.validate()) {
+                    _onLoginPressed();
+                  }
+                },
+              ),
               const SizedBox(height: 60),
               Center(
                 child: const Text(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:vocabo/auth/log_in_page.dart';
 import 'package:vocabo/firebase_options.dart';
+import 'package:vocabo/homepage.dart';
 
 // import 'package:vocabo/homepage.dart';
 
@@ -22,11 +23,11 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Flutter Demo',
-      themeMode: ThemeMode.dark,
-      theme: ThemeData(
-        // colorScheme: .fromSeed(seedColor: const Color.fromARGB(255, 246, 6, 6)),
-        // scaffoldBackgroundColor: const Color.fromARGB(255, 246, 198, 198),
-      ),
+      routes: {
+        '/homepage': (_) => const Homepage(),
+        '/log-in': (_) => const LogInPage(),
+        // '/sign-in': (_) => const SignInPage(),
+      },
       home: LogInPage(),
     );
   }

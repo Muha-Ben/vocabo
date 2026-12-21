@@ -16,6 +16,8 @@ For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 # Some Taks to do 
-[] add some important packages to use firebase properly .
-[] login with email and password,
-[] with google,
+[✔] add some important packages to use firebase properly .
+[✔] login with email and password,
+[] sign-in page,
+[] sign in with google,
+[] forgot password

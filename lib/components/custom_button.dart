@@ -3,8 +3,14 @@ import 'package:flutter/widgets.dart';
 
 class CustomButton extends StatelessWidget {
   final String title;
+  final bool isLoading;
   final void Function()? onTap;
-  const CustomButton({super.key, required this.title, required this.onTap});
+  const CustomButton({
+    super.key,
+    required this.title,
+    required this.onTap,
+    required this.isLoading,
+  });
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -14,18 +20,23 @@ class CustomButton extends StatelessWidget {
         borderSide: BorderSide.none,
       ),
       elevation: 0,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(25),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          child: Text(
-            textAlign: TextAlign.center,
-            title,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-          ),
-        ),
-      ),
+      child: isLoading
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14.0),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : InkWell(
+              borderRadius: BorderRadius.circular(25),
+              onTap: isLoading ? null : onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                child: Text(
+                  textAlign: TextAlign.center,
+                  title,
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                ),
+              ),
+            ),
     );
   }
 }
