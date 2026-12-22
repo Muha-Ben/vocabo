@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:vocabo/auth/auth_widgets.dart';
 // import 'package:vocabo/auth/auth_widgets.dart';
 import 'package:vocabo/components/custom_button.dart';
 import 'package:vocabo/components/log_in_with.dart';
@@ -34,6 +35,31 @@ class _LogInPageState extends State<SignUpPage> {
     super.dispose();
   }
 
+  Future<void> _onSignUpPressed() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
+
+    final result = await signUpWithEmail(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+      displayName: _userNameController.text,
+    );
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (result.isSuccess) {
+      Navigator.pushReplacementNamed(context, '/homepage');
+    } else {
+      _showMessage(result.errorMessage!);
+    }
+  }
+
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -57,10 +83,10 @@ class _LogInPageState extends State<SignUpPage> {
                 preIcon: Icon(Icons.person),
                 textFieldController: _userNameController,
                 validator: (value) {
-                  if (value!.isEmpty) {
+                  if (value == null || value.trim().isEmpty) {
                     return 'Please type your username';
                   }
-                  if (RegExp(r'\d').hasMatch(_userNameController.text.trim())) {
+                  if (RegExp(r'\d').hasMatch(value.trim())) {
                     return 'Username can\'t contain numbers';
                   }
                 },
@@ -76,7 +102,7 @@ class _LogInPageState extends State<SignUpPage> {
                 preIcon: Icon(Icons.email),
                 textFieldController: _emailController,
                 validator: (value) {
-                  if (value!.isEmpty) {
+                  if (value == null || value.trim().isEmpty) {
                     return 'Please type your email';
                   }
                 },
@@ -104,8 +130,11 @@ class _LogInPageState extends State<SignUpPage> {
                       : Icon(Icons.remove_red_eye_outlined),
                 ),
                 validator: (value) {
-                  if (value!.isEmpty) {
-                    return 'Please type your password';
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please fill out this field.';
+                  }
+                  if (value.length < 6) {
+                    return 'Password must be at least 6 characters long.';
                   }
                 },
               ),
@@ -115,7 +144,7 @@ class _LogInPageState extends State<SignUpPage> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 5),
-              // password field
+              // conferm password field
               MyTextFormField(
                 hintText: 'Conferm your password',
                 preIcon: Icon(Icons.lock),
@@ -135,8 +164,8 @@ class _LogInPageState extends State<SignUpPage> {
                   if (value!.isEmpty) {
                     return 'You need to conferm your password';
                   }
-                  if (_passwordController != _confermPasswordController) {
-                    return 'Passwrds not matched';
+                  if (value != _passwordController.text) {
+                    return 'Passwords do not match.';
                   }
                 },
               ),
@@ -152,16 +181,11 @@ class _LogInPageState extends State<SignUpPage> {
               //     ),
               //   ),
               // ),
-
               const SizedBox(height: 15),
               CustomButton(
                 title: 'Sign-up',
                 isLoading: _isLoading,
-                onTap: () {
-                  if (_formKey.currentState!.validate()) {
-                    // your signup function
-                  }
-                },
+                onTap: () => _onSignUpPressed(),
               ),
               const SizedBox(height: 60),
               Center(

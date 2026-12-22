@@ -34,19 +34,43 @@ class _LogInPageState extends State<LogInPage> {
 
     if (result.isSuccess) {
       setState(() => _isLoading = false);
+
       // الانتقال للصفحة الرئيسية
       Navigator.pushReplacementNamed(context, '/homepage');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color.fromARGB(255, 126, 229, 129),
+          content: const Text('Login successful!'),
+        ),
+      );
     } else {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: result.isSuccess ? Colors.green : Colors.red,
-          content: result.isSuccess
-              ? Text('Login successful!')
-              : Text(result.errorMessage!),
+          backgroundColor: const Color.fromARGB(255, 247, 25, 9),
+          content: Text(result.errorMessage!),
         ),
       );
     }
+  }
+
+  // reset password
+  Future<void> _onSendPressed() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    final result = await sendPasswordReset(email: _emailController.text);
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    final message = result.isSuccess
+        ? 'If an account exists for this email, a reset link has been sent.'
+        : result.errorMessage!;
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -106,7 +130,7 @@ class _LogInPageState extends State<LogInPage> {
               Align(
                 alignment: Alignment.topRight,
                 child: InkWell(
-                  onTap: () {},
+                  onTap: () => _onSendPressed(),
                   child: const Text(
                     'Forgot password',
                     style: TextStyle(color: Color.fromARGB(255, 249, 155, 33)),

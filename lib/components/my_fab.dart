@@ -14,7 +14,7 @@ class MyFab extends StatelessWidget {
       backgroundColor: const Color.fromARGB(255, 241, 174, 174),
       onPressed: fabPressed,
       elevation: 0,
-      child: Icon(Icons.add, color: Colors.black),
+      child: Icon(Icons.logout, color: Colors.black),
     );
   }
 }

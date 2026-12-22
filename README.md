@@ -19,7 +19,7 @@ samples, guidance on mobile development, and a full API reference.
 [✔] add some important packages to use firebase properly .
 [✔] login with email and password,
 [✔] sign-in page,
-[] Sign-up up function,
+[✔] Sign-up up function,
+[✔] forgot password
 [] verify email before sign-up,
 [] sign in with google,
-[] forgot password
