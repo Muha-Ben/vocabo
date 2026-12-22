@@ -20,7 +20,7 @@ class _LogInPageState extends State<LogInPage> {
   final _formKey = GlobalKey<FormState>();
 
   bool _isLoading = false;
-
+  // log in method
   Future<void> _onLoginPressed() async {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _isLoading = true);
@@ -47,6 +47,13 @@ class _LogInPageState extends State<LogInPage> {
         ),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -155,7 +162,9 @@ class _LogInPageState extends State<LogInPage> {
                   // Sign-up
                   InkWell(
                     borderRadius: BorderRadius.circular(16),
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.of(context).pushReplacementNamed('/sign-up');
+                    },
                     child: Text(
                       'Sign-up',
                       style: TextStyle(

@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:vocabo/auth/log_in_page.dart';
+import 'package:vocabo/auth/sign_up_page.dart';
 import 'package:vocabo/firebase_options.dart';
 import 'package:vocabo/homepage.dart';
 
@@ -26,7 +27,7 @@ class MyApp extends StatelessWidget {
       routes: {
         '/homepage': (_) => const Homepage(),
         '/log-in': (_) => const LogInPage(),
-        // '/sign-in': (_) => const SignInPage(),
+        '/sign-up': (_) => const SignUpPage(),
       },
       home: LogInPage(),
     );

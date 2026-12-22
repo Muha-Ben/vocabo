@@ -1,13 +1,225 @@
-// ignore: deprecated_member_use
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+// import 'package:vocabo/auth/auth_widgets.dart';
+import 'package:vocabo/components/custom_button.dart';
+import 'package:vocabo/components/log_in_with.dart';
+import 'package:vocabo/components/my_text_form_field.dart';
 
-class SignUpPage extends StatelessWidget {
+class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
+
+  @override
+  State<SignUpPage> createState() => _LogInPageState();
+}
+
+class _LogInPageState extends State<SignUpPage> {
+  final _emailController = TextEditingController();
+
+  final _passwordController = TextEditingController();
+  final _confermPasswordController = TextEditingController();
+  final _userNameController = TextEditingController();
+
+  final _formKey = GlobalKey<FormState>();
+
+  bool _isLoading = false;
+  bool passwordObscure = false;
+  bool confermobscure = false;
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _userNameController.dispose();
+    _passwordController.dispose();
+    _confermPasswordController.dispose();
+
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return const CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(middle: Text('Sign Up')),
-      child: Center(child: Text('Sign Up Page')),
+    return Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Form(
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          key: _formKey,
+          child: ListView(
+            children: [
+              // You need to put the app image here
+              const SizedBox(height: 100),
+              const Text(
+                'UerName',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 5),
+              // username field
+              MyTextFormField(
+                hintText: 'Type your Username',
+                preIcon: Icon(Icons.person),
+                textFieldController: _userNameController,
+                validator: (value) {
+                  if (value!.isEmpty) {
+                    return 'Please type your username';
+                  }
+                  if (RegExp(r'\d').hasMatch(_userNameController.text.trim())) {
+                    return 'Username can\'t contain numbers';
+                  }
+                },
+              ),
+              const Text(
+                'Email',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 5),
+              // email field
+              MyTextFormField(
+                hintText: 'Type your Email',
+                preIcon: Icon(Icons.email),
+                textFieldController: _emailController,
+                validator: (value) {
+                  if (value!.isEmpty) {
+                    return 'Please type your email';
+                  }
+                },
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Password',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 5),
+              // password field
+              MyTextFormField(
+                hintText: 'Type your password',
+                preIcon: Icon(Icons.lock),
+                textFieldController: _passwordController,
+                isObscure: passwordObscure,
+                sufIcon: IconButton(
+                  onPressed: () {
+                    setState(() {
+                      passwordObscure = !passwordObscure;
+                    });
+                  },
+                  icon: passwordObscure
+                      ? Icon(Icons.remove_red_eye)
+                      : Icon(Icons.remove_red_eye_outlined),
+                ),
+                validator: (value) {
+                  if (value!.isEmpty) {
+                    return 'Please type your password';
+                  }
+                },
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Conferm password',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 5),
+              // password field
+              MyTextFormField(
+                hintText: 'Conferm your password',
+                preIcon: Icon(Icons.lock),
+                textFieldController: _confermPasswordController,
+                isObscure: confermobscure,
+                sufIcon: IconButton(
+                  onPressed: () {
+                    setState(() {
+                      confermobscure = !confermobscure;
+                    });
+                  },
+                  icon: confermobscure
+                      ? Icon(Icons.remove_red_eye)
+                      : Icon(Icons.remove_red_eye_outlined),
+                ),
+                validator: (value) {
+                  if (value!.isEmpty) {
+                    return 'You need to conferm your password';
+                  }
+                  if (_passwordController != _confermPasswordController) {
+                    return 'Passwrds not matched';
+                  }
+                },
+              ),
+              // const SizedBox(height: 4),
+              // forgot passowrd
+              // Align(
+              //   alignment: Alignment.topRight,
+              //   child: InkWell(
+              //     onTap: () {},
+              //     child: const Text(
+              //       'Forgot password',
+              //       style: TextStyle(color: Color.fromARGB(255, 249, 155, 33)),
+              //     ),
+              //   ),
+              // ),
+
+              const SizedBox(height: 15),
+              CustomButton(
+                title: 'Sign-up',
+                isLoading: _isLoading,
+                onTap: () {
+                  if (_formKey.currentState!.validate()) {
+                    // your signup function
+                  }
+                },
+              ),
+              const SizedBox(height: 60),
+              Center(
+                child: const Text(
+                  'Continue with',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(height: 10),
+              // apple and google icons
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // google
+                  LogInWith(
+                    name: 'Google',
+                    logoName: 'google.png',
+                    onTap: () {},
+                  ),
+                  const SizedBox(
+                    width: 30,
+                    child: Divider(color: Color.fromARGB(255, 237, 136, 4)),
+                  ),
+                  // apple
+                  LogInWith(name: 'Apple', logoName: 'apple.png', onTap: () {}),
+                ],
+              ),
+              const SizedBox(height: 30),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Already have an account?',
+                    style: TextStyle(color: Color.fromARGB(255, 122, 121, 121)),
+                  ),
+                  const SizedBox(width: 5),
+                  // Sign-up
+                  InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () {
+                      Navigator.of(context).pushReplacementNamed('/log-in');
+                    },
+                    child: Text(
+                      'Log-in',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: const Color.fromARGB(255, 249, 155, 33),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
