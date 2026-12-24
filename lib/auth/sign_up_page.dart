@@ -50,7 +50,7 @@ class _LogInPageState extends State<SignUpPage> {
     setState(() => _isLoading = false);
 
     if (result.isSuccess) {
-      Navigator.pushReplacementNamed(context, '/homepage');
+      Navigator.pushReplacementNamed(context, '/verify-email');
     } else {
       _showMessage(result.errorMessage!);
     }
@@ -84,7 +84,7 @@ class _LogInPageState extends State<SignUpPage> {
                 textFieldController: _userNameController,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please type your username';
+                    return 'Please fill out this field.';
                   }
                   if (RegExp(r'\d').hasMatch(value.trim())) {
                     return 'Username can\'t contain numbers';
@@ -103,7 +103,7 @@ class _LogInPageState extends State<SignUpPage> {
                 textFieldController: _emailController,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please type your email';
+                    return 'Please fill out this field.';
                   }
                 },
               ),

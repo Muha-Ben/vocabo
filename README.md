@@ -21,5 +21,5 @@ samples, guidance on mobile development, and a full API reference.
 [✔] sign-in page,
 [✔] Sign-up up function,
 [✔] forgot password
-[] verify email before sign-up,
+[✔] verify email before sign-up,
 [] sign in with google,

@@ -50,6 +50,20 @@ Future<AuthResult> signUpWithEmail({
         errorMessage: 'Something went wrong. Please try again.',
       );
     }
+    // إرسال رابط التحقق. فشله لا يجب أن يُفشل التسجيل.
+    // try {
+    //   await user.sendEmailVerification();
+    // } catch (e) {
+    //   debugPrint('Failed to send verification email: $e');
+    // }
+    try {
+      await user.sendEmailVerification();
+      debugPrint('✅ Verification email sent to ${user.email}');
+    } on FirebaseAuthException catch (e) {
+      debugPrint('❌ Verification failed: code=${e.code} message=${e.message}');
+    } catch (e) {
+      debugPrint('❌ Verification failed: $e');
+    }
 
     // الحساب أُنشئ بنجاح. حفظ الاسم تفصيل ثانوي ولا يجب أن يُفشل التسجيل.
     try {
@@ -61,6 +75,9 @@ Future<AuthResult> signUpWithEmail({
 
     return AuthResult(user: FirebaseAuth.instance.currentUser ?? user);
   } on FirebaseAuthException catch (e) {
+    if (e.code == 'email-already-in-use') {
+      return _resumeUnverifiedSignUp(email: email, password: password);
+    }
     return AuthResult(errorMessage: _mapAuthError(e.code));
   } catch (e) {
     debugPrint('signUpWithEmail unexpected error: $e');
@@ -115,5 +132,82 @@ Future<AuthResult> sendPasswordReset({required String email}) async {
     return const AuthResult(
       errorMessage: 'Something went wrong. Please try again.',
     );
+  }
+}
+
+/// إعادة إرسال رابط التحقق للمستخدم الحالي.
+Future<AuthResult> resendVerificationEmail() async {
+  try {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return const AuthResult(errorMessage: 'Please log in again.');
+    }
+    await user.sendEmailVerification();
+    return const AuthResult();
+  } on FirebaseAuthException catch (e) {
+    return AuthResult(errorMessage: _mapAuthError(e.code));
+  } catch (e) {
+    debugPrint('resendVerificationEmail error: $e');
+    return const AuthResult(
+      errorMessage: 'Something went wrong. Please try again.',
+    );
+  }
+}
+
+/// هل ضغط المستخدم رابط التحقق؟
+Future<bool> checkEmailVerified() async {
+  final user = FirebaseAuth.instance.currentUser;
+  if (user == null) return false;
+  await user.reload(); // تحديث البيانات من السيرفر
+  return FirebaseAuth.instance.currentUser?.emailVerified ?? false;
+}
+
+/// إلغاء تسجيل لم يكتمل (مثلاً أخطأ المستخدم في كتابة بريده).
+Future<void> cancelUnverifiedSignUp() async {
+  final user = FirebaseAuth.instance.currentUser;
+  try {
+    if (user != null && !user.emailVerified) {
+      await user.delete();
+    }
+  } catch (e) {
+    debugPrint('cancelUnverifiedSignUp delete failed: $e');
+  }
+  await FirebaseAuth.instance.signOut();
+}
+
+/// المستخدم سجّل سابقاً ولم يكمل التحقق، فنستأنف تسجيله بدل أن نرفضه.
+Future<AuthResult> _resumeUnverifiedSignUp({
+  required String email,
+  required String password,
+}) async {
+  const alreadyExists = AuthResult(
+    errorMessage: 'An account already exists with this email.',
+  );
+
+  try {
+    final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+
+    final user = credential.user;
+    if (user == null) return alreadyExists;
+
+    // حساب مفعّل فعلاً: ليس تسجيلاً ناقصاً
+    if (user.emailVerified) {
+      await FirebaseAuth.instance.signOut();
+      return alreadyExists;
+    }
+
+    // تسجيل ناقص: نعيد إرسال الرابط ونتابع لصفحة التحقق
+    try {
+      await user.sendEmailVerification();
+    } catch (e) {
+      debugPrint('Failed to resend verification email: $e');
+    }
+    return AuthResult(user: user);
+  } catch (_) {
+    // كلمة مرور مختلفة أو أي فشل آخر
+    return alreadyExists;
   }
 }
