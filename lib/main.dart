@@ -8,12 +8,12 @@ import 'package:vocabo/auth/sign_up_page.dart';
 import 'package:vocabo/auth/verify_email_page.dart';
 import 'package:vocabo/firebase_options.dart';
 import 'package:vocabo/homepage.dart';
-
-// import 'package:vocabo/homepage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await GoogleSignIn.instance.initialize(); // السطر الجديد
   runApp(const MyApp());
 }
 
@@ -32,7 +32,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Flutter Demo',
+      theme: ThemeData(
+        scaffoldBackgroundColor: const Color.fromARGB(255, 247, 234, 217),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(foregroundColor: const Color(0xFFA04A00)),
+        ),
+      ),
       routes: {
         '/homepage': (_) => const Homepage(),
         '/log-in': (_) => const LogInPage(),
@@ -43,3 +48,4 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+// FF:A0:14:1B:40:1E:84:B8:27:76:24:8E:3B:43:C8:8E:6C:F3:4A:92:A2:EC:71:7E:C4:83:CC:1C:57:CB:AB:30

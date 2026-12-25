@@ -60,6 +60,39 @@ class _LogInPageState extends State<SignUpPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
+  // appel tapped
+  void _showAppleAlert() {
+    showDialog(
+      useSafeArea: true,
+      context: context,
+      builder: (builder) => AlertDialog(
+        backgroundColor: const Color.fromARGB(255, 247, 231, 210),
+        content: Text('This feature is comming soon 😊'),
+      ),
+    );
+  }
+
+  // google login method
+  Future<void> _onGooglePressed() async {
+    setState(() => _isLoading = true);
+
+    final result = await signInWithGoogle();
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    // أغلق المستخدم شاشة الاختيار: لا نفعل شيئاً ولا نعرض خطأ
+    if (result.isCancelled) return;
+
+    if (result.isSuccess) {
+      // حساب Google موثّق أصلاً، فنذهب للرئيسية مباشرة
+      Navigator.pushReplacementNamed(context, '/homepage');
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.errorMessage!)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -89,8 +122,10 @@ class _LogInPageState extends State<SignUpPage> {
                   if (RegExp(r'\d').hasMatch(value.trim())) {
                     return 'Username can\'t contain numbers';
                   }
+                  return null;
                 },
               ),
+              const SizedBox(height: 5),
               const Text(
                 'Email',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -105,6 +140,7 @@ class _LogInPageState extends State<SignUpPage> {
                   if (value == null || value.trim().isEmpty) {
                     return 'Please fill out this field.';
                   }
+                  return null;
                 },
               ),
               const SizedBox(height: 10),
@@ -136,6 +172,7 @@ class _LogInPageState extends State<SignUpPage> {
                   if (value.length < 6) {
                     return 'Password must be at least 6 characters long.';
                   }
+                  return null;
                 },
               ),
               const SizedBox(height: 10),
@@ -146,7 +183,7 @@ class _LogInPageState extends State<SignUpPage> {
               const SizedBox(height: 5),
               // conferm password field
               MyTextFormField(
-                hintText: 'Conferm your password',
+                hintText: 'Confirm your password',
                 preIcon: Icon(Icons.lock),
                 textFieldController: _confermPasswordController,
                 isObscure: confermobscure,
@@ -167,6 +204,7 @@ class _LogInPageState extends State<SignUpPage> {
                   if (value != _passwordController.text) {
                     return 'Passwords do not match.';
                   }
+                  return null;
                 },
               ),
               // const SizedBox(height: 4),
@@ -203,14 +241,18 @@ class _LogInPageState extends State<SignUpPage> {
                   LogInWith(
                     name: 'Google',
                     logoName: 'google.png',
-                    onTap: () {},
+                    onTap: _isLoading ? null : _onGooglePressed,
                   ),
                   const SizedBox(
                     width: 30,
                     child: Divider(color: Color.fromARGB(255, 237, 136, 4)),
                   ),
                   // apple
-                  LogInWith(name: 'Apple', logoName: 'apple.png', onTap: () {}),
+                  LogInWith(
+                    name: 'Apple',
+                    logoName: 'apple.png',
+                    onTap: _isLoading ? null : _showAppleAlert,
+                  ),
                 ],
               ),
               const SizedBox(height: 30),
@@ -229,14 +271,7 @@ class _LogInPageState extends State<SignUpPage> {
                     onTap: () {
                       Navigator.of(context).pushReplacementNamed('/log-in');
                     },
-                    child: Text(
-                      'Log-in',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: const Color.fromARGB(255, 249, 155, 33),
-                      ),
-                    ),
+                    child: Text('Log-in', style: TextStyle(fontSize: 16)),
                   ),
                 ],
               ),

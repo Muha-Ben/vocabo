@@ -22,4 +22,4 @@ samples, guidance on mobile development, and a full API reference.
 [✔] Sign-up up function,
 [✔] forgot password
 [✔] verify email before sign-up,
-[] sign in with google,
+[✔] sign in with google,

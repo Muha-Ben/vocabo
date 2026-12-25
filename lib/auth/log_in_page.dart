@@ -73,6 +73,39 @@ class _LogInPageState extends State<LogInPage> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  // google login method
+  Future<void> _onGooglePressed() async {
+    setState(() => _isLoading = true);
+
+    final result = await signInWithGoogle();
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    // أغلق المستخدم شاشة الاختيار: لا نفعل شيئاً ولا نعرض خطأ
+    if (result.isCancelled) return;
+
+    if (result.isSuccess) {
+      // حساب Google موثّق أصلاً، فنذهب للرئيسية مباشرة
+      Navigator.pushReplacementNamed(context, '/homepage');
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(result.errorMessage!)));
+    }
+  }
+
+  // appel tapped
+  void _showAppleAlert() {
+    showDialog(
+      useSafeArea: true,
+      context: context,
+      builder: (builder) => AlertDialog(
+        backgroundColor: const Color.fromARGB(255, 247, 231, 210),
+        content: Text('These feature is comming soon 😊'),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -106,6 +139,7 @@ class _LogInPageState extends State<LogInPage> {
                   if (value!.isEmpty) {
                     return 'Please type your email';
                   }
+                  return null;
                 },
               ),
               const SizedBox(height: 10),
@@ -123,6 +157,7 @@ class _LogInPageState extends State<LogInPage> {
                   if (value!.isEmpty) {
                     return 'Please type your password';
                   }
+                  return null;
                 },
               ),
               const SizedBox(height: 4),
@@ -131,10 +166,7 @@ class _LogInPageState extends State<LogInPage> {
                 alignment: Alignment.topRight,
                 child: InkWell(
                   onTap: () => _onSendPressed(),
-                  child: const Text(
-                    'Forgot password',
-                    style: TextStyle(color: Color.fromARGB(255, 249, 155, 33)),
-                  ),
+                  child: const Text('Forgot password'),
                 ),
               ),
               const SizedBox(height: 15),
@@ -163,14 +195,18 @@ class _LogInPageState extends State<LogInPage> {
                   LogInWith(
                     name: 'Google',
                     logoName: 'google.png',
-                    onTap: () {},
+                    onTap: _isLoading ? null : _onGooglePressed,
                   ),
                   const SizedBox(
                     width: 30,
                     child: Divider(color: Color.fromARGB(255, 237, 136, 4)),
                   ),
                   // apple
-                  LogInWith(name: 'Apple', logoName: 'apple.png', onTap: () {}),
+                  LogInWith(
+                    name: 'Apple',
+                    logoName: 'apple.png',
+                    onTap: _isLoading ? null : _showAppleAlert,
+                  ),
                 ],
               ),
               const SizedBox(height: 30),
@@ -194,7 +230,6 @@ class _LogInPageState extends State<LogInPage> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: const Color.fromARGB(255, 249, 155, 33),
                       ),
                     ),
                   ),

@@ -12,7 +12,20 @@
           "package_name": "com.example.vocabo"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "996945498538-c9go5sddgb00pamalpqv9pa9b227ftis.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.vocabo",
+            "certificate_hash": "c40f2c933762644175deb24385db20314f322591"
+          }
+        },
+        {
+          "client_id": "996945498538-5ss92od0siau607o04f86ksdl7b77gme.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDD86m4C3q0GGDp9deTzdGX7wsvKqPCGjE"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "996945498538-5ss92od0siau607o04f86ksdl7b77gme.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

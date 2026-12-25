@@ -1,14 +1,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 /// نتيجة محاولة تسجيل الدخول: إما نجاح (user) أو رسالة خطأ (errorMessage).
 class AuthResult {
   final User? user;
   final String? errorMessage;
-
-  const AuthResult({this.user, this.errorMessage});
-
-  bool get isSuccess => errorMessage == null;
+  final bool isCancelled;
+  const AuthResult({this.user, this.errorMessage, this.isCancelled = false});
+  bool get isSuccess => errorMessage == null && !isCancelled;
 }
 
 /// تسجيل الدخول بالبريد الإلكتروني وكلمة المرور.
@@ -108,13 +108,21 @@ String _mapAuthError(String code) {
       return 'No internet connection.';
     case 'operation-not-allowed':
       return 'Email/Password sign-in is not enabled in Firebase.';
+    case 'account-exists-with-different-credential':
+      return 'An account already exists with this email using another sign-in method.';
     default:
       return 'Something went wrong. Please try again.';
   }
 }
 
-// sign out
+/// تسجيل الخروج من Firebase ومن Google معاً.
 Future<void> signOut() async {
+  try {
+    await GoogleSignIn.instance.signOut();
+  } catch (e) {
+    // فشل الخروج من Google لا يجب أن يمنع الخروج من Firebase
+    debugPrint('Google signOut failed: $e');
+  }
   await FirebaseAuth.instance.signOut();
 }
 
@@ -209,5 +217,48 @@ Future<AuthResult> _resumeUnverifiedSignUp({
   } catch (_) {
     // كلمة مرور مختلفة أو أي فشل آخر
     return alreadyExists;
+  }
+}
+
+/// تسجيل الدخول بحساب Google.
+Future<AuthResult> signInWithGoogle() async {
+  try {
+    // 1) شاشة اختيار حساب Google
+    final googleUser = await GoogleSignIn.instance.authenticate();
+
+    // 2) التوكن الذي يثبت هوية المستخدم
+    final idToken = googleUser.authentication.idToken;
+    if (idToken == null) {
+      return const AuthResult(
+        errorMessage: 'Google sign-in failed. Please try again.',
+      );
+    }
+
+    // 3) تحويله إلى credential يفهمه Firebase
+    final credential = GoogleAuthProvider.credential(idToken: idToken);
+
+    // 4) الدخول إلى Firebase (وإنشاء الحساب تلقائياً أول مرة)
+    final userCredential = await FirebaseAuth.instance.signInWithCredential(
+      credential,
+    );
+
+    return AuthResult(user: userCredential.user);
+  } on GoogleSignInException catch (e) {
+    // أغلق المستخدم الشاشة: ليس خطأ
+    if (e.code == GoogleSignInExceptionCode.canceled) {
+      debugPrint('Google sign-in canceled: ${e.description}');
+      return const AuthResult(isCancelled: true);
+    }
+    debugPrint('Google sign-in error: code=${e.code} ${e.description}');
+    return const AuthResult(
+      errorMessage: 'Google sign-in failed. Please try again.',
+    );
+  } on FirebaseAuthException catch (e) {
+    return AuthResult(errorMessage: _mapAuthError(e.code));
+  } catch (e) {
+    debugPrint('signInWithGoogle unexpected error: $e');
+    return const AuthResult(
+      errorMessage: 'Something went wrong. Please try again.',
+    );
   }
 }
