@@ -11,6 +11,7 @@ Widget bottomSheet({
   required TextEditingController reasonController,
   required GlobalKey<FormState> formKey,
   required void Function()? addLesson,
+  required bool isLoading,
 }) {
   return BottomSheet(
     onClosing: onClosing,
@@ -119,8 +120,14 @@ Widget bottomSheet({
                     borderRadius: BorderRadius.circular(15),
                     borderSide: BorderSide(color: Colors.black, width: 1),
                   ),
-                  onPressed: addLesson,
-                  child: Text('Add Lesson'),
+                  onPressed: isLoading ? null : addLesson,
+                  child: isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(),
+                        )
+                      : Text('Add Lesson'),
                 ),
               ),
             ],
