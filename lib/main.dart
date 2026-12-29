@@ -34,8 +34,17 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         scaffoldBackgroundColor: const Color.fromARGB(255, 247, 234, 217),
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(foregroundColor: const Color(0xFFA04A00)),
+        appBarTheme: AppBarTheme(
+          backgroundColor: Colors.orangeAccent,
+          centerTitle: true,
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: Colors.orangeAccent,
+          indicatorColor: const Color.fromARGB(255, 247, 234, 217),
+          labelTextStyle: WidgetStatePropertyAll(
+            TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+          ),
+          iconTheme: WidgetStatePropertyAll(IconThemeData(color: Colors.black)),
         ),
       ),
       routes: {
@@ -44,7 +53,8 @@ class MyApp extends StatelessWidget {
         '/sign-up': (_) => const SignUpPage(),
         '/verify-email': (context) => const VerifyEmailPage(),
       },
-      home: _startPage(),
+      home: Homepage(),
+      //  _startPage(),
     );
   }
 }

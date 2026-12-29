@@ -2,11 +2,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 
-class DisplayVocabPage extends StatelessWidget {
-  const DisplayVocabPage({super.key});
+class ToReview extends StatelessWidget {
+  const ToReview({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold();
+    return Scaffold(appBar: AppBar(title: Text('Review page')));
   }
 }

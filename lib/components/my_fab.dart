@@ -5,16 +5,17 @@ import 'package:flutter/material.dart';
 
 class MyFab extends StatelessWidget {
   final void Function()? fabPressed;
-  const MyFab({super.key, required this.fabPressed});
+  final IconData icon;
+  const MyFab({super.key, required this.fabPressed, required this.icon});
 
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
       shape: CircleBorder(),
-      backgroundColor: const Color.fromARGB(255, 241, 174, 174),
+      backgroundColor: Colors.orangeAccent,
       onPressed: fabPressed,
       elevation: 0,
-      child: Icon(Icons.logout, color: Colors.black),
+      child: Icon(icon, color: Colors.black),
     );
   }
 }

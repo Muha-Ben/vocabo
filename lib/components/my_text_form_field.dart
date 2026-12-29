@@ -15,13 +15,15 @@ class MyTextFormField extends StatelessWidget {
     required this.hintText,
     required this.textFieldController,
     required this.validator,
-    required this.preIcon,
+    this.preIcon,
     this.isObscure = false,
     this.sufIcon,
   });
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      maxLines: 3,
+      minLines: 1,
       validator: validator,
       obscureText: isObscure,
       controller: textFieldController,

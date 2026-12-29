@@ -1,22 +1,47 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:vocabo/auth/auth_widgets.dart';
-import 'package:vocabo/components/my_fab.dart';
+import 'package:vocabo/pages/lessons_page.dart';
+import 'package:vocabo/pages/to_review.dart';
 
-class Homepage extends StatelessWidget {
+class Homepage extends StatefulWidget {
   const Homepage({super.key});
+
+  @override
+  State<Homepage> createState() => _HomepageState();
+}
+
+class _HomepageState extends State<Homepage> {
+  int _selectedIndex = 0;
+  // show the selected page
+  Widget _showSelectedPage() {
+    if (_selectedIndex == 0) return LessonsPage();
+    return ToReview();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: MyFab(
-        fabPressed: () {
-          signOut();
-          Navigator.of(context)
-              .pushNamedAndRemoveUntil('/log-in', (route) => false);
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (value) {
+          setState(() {
+            _selectedIndex = value;
+          });
         },
+        destinations: [
+          NavigationDestination(
+            icon: Icon(Icons.book_rounded),
+            label: 'Lessons',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.diamond_rounded),
+            label: 'Review',
+          ),
+        ],
       ),
+
+      body: _showSelectedPage(),
     );
   }
 }

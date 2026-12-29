@@ -125,7 +125,7 @@ class _LogInPageState extends State<SignUpPage> {
                   return null;
                 },
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 10),
               const Text(
                 'Email',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -271,7 +271,13 @@ class _LogInPageState extends State<SignUpPage> {
                     onTap: () {
                       Navigator.of(context).pushReplacementNamed('/log-in');
                     },
-                    child: Text('Log-in', style: TextStyle(fontSize: 16)),
+                    child: Text(
+                      'Log-in',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: const Color(0xFFA04A00),
+                      ),
+                    ),
                   ),
                 ],
               ),

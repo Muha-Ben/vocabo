@@ -166,7 +166,10 @@ class _LogInPageState extends State<LogInPage> {
                 alignment: Alignment.topRight,
                 child: InkWell(
                   onTap: () => _onSendPressed(),
-                  child: const Text('Forgot password'),
+                  child: const Text(
+                    'Forgot password',
+                    style: TextStyle(color:  Color(0xFFA04A00)),
+                  ),
                 ),
               ),
               const SizedBox(height: 15),
@@ -230,6 +233,7 @@ class _LogInPageState extends State<LogInPage> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        color: const Color(0xFFA04A00),
                       ),
                     ),
                   ),
