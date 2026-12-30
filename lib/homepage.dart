@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:vocabo/pages/languages_page.dart';
 import 'package:vocabo/pages/lessons_page.dart';
 import 'package:vocabo/pages/to_review.dart';
 
@@ -16,7 +17,8 @@ class _HomepageState extends State<Homepage> {
   // show the selected page
   Widget _showSelectedPage() {
     if (_selectedIndex == 0) return LessonsPage();
-    return ToReview();
+    if (_selectedIndex == 1) return ToReview();
+    return LanguagesPage();
   }
 
   @override
@@ -38,6 +40,7 @@ class _HomepageState extends State<Homepage> {
             icon: Icon(Icons.diamond_rounded),
             label: 'Review',
           ),
+          NavigationDestination(icon: Icon(Icons.language), label: 'Languages'),
         ],
       ),
 

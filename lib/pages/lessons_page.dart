@@ -50,17 +50,18 @@ class _LessonsPageState extends State<LessonsPage> {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
       try {
-        await lessons
-            .add({
-              'language': _languageController.text.trim(),
-              'lessonName': _lessonNameController.text.trim(),
-              'lessonDate': _lessonDateController.text.trim(),
-              'reason': _reasonController.text.trim(),
-            })
-            .timeout(Duration(seconds: 15));
+        await lessons.add({
+          'language': _languageController.text.trim(),
+          'lessonName': _lessonNameController.text.trim(),
+          'lessonDate': _lessonDateController.text.trim(),
+          'reason': _reasonController.text.trim(),
+        });
+        // .timeout(Duration(seconds: 15));
         if (!mounted) return;
+        Navigator.pop(context);
+
         setState(() => _isLoading = false);
-        Navigator.of(context).pop();
+
         showSnackBar('Lesson added successfully');
         clearControllers();
       } catch (e) {
@@ -116,7 +117,7 @@ class _LessonsPageState extends State<LessonsPage> {
         stream: _queryStream,
         builder: ((context, snapshot) {
           if (snapshot.hasError) {
-            return const Text('Erorr!');
+            return Center(child: const Text('Error!'));
           }
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(
@@ -129,14 +130,24 @@ class _LessonsPageState extends State<LessonsPage> {
           }
           final data = snapshot.data!.docs;
           if (data.isEmpty) {
-            return const Text('No lesson exists yet');
+            return Center(child: const Text('No lesson exists yet'));
           }
           return ListView.builder(
             itemCount: data.length,
             itemBuilder: (context, index) {
               return Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: ListTile(tileColor: Colors.red),
+                child: ListTile(
+                  shape: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                  tileColor: const Color.fromARGB(255, 249, 201, 138),
+                  leading: Text(data[index]['language']),
+                  title: Text(data[index]['lessonName']),
+                  subtitle: Text(data[index]['lessonDate']),
+                  trailing: Text(data[index]['reason']),
+                ),
               );
             },
           );
